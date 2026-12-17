@@ -1,0 +1,9 @@
+numpy
+scikit-learn
+pillow
+requests
+torch
+timm
+transformers
+open_clip_torch
+pytest
