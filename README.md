@@ -8,33 +8,40 @@ medical vision-language model (BiomedCLIP), zero-shot and with a linear probe.
 
 Research prototype, not for clinical use.
 
-## Results (train on split 0, test on split 1)
+## Results (official two-fold, patient-level split)
 
-23,061 training frames and 24,100 test frames, from different patients' videos. ConvNeXt-Tiny, 4 epochs,
-one T4 GPU (7.5 minutes of training).
+Fold A trains on split 0 (23,061 frames) and tests on split 1 (24,100); fold B is the reverse. Test frames
+always come from other patients' videos. ConvNeXt-Tiny, 4 epochs, one T4 GPU (about 7.5 minutes of training per fold).
+Explanations, the language model and the VLM comparison were run on fold A only.
 
 | Question | Result |
 |---|---|
-| Frame-level classification (11 classes) | accuracy 73.9% (always predicting "normal": 76.7%); macro-F1 **0.231** (95% CI 0.218 to 0.244); balanced accuracy 0.270; MCC 0.400 |
+| Frame-level classification, fold A (11 classes) | accuracy 73.9% (always predicting "normal": 76.7%); macro-F1 **0.231** (95% CI 0.218 to 0.244); balanced accuracy 0.270; MCC 0.400 |
+| Frame-level classification, fold B | accuracy 74.2% (always "normal": 68.7%); macro-F1 **0.302** (95% CI 0.292 to 0.311); balanced accuracy 0.285; MCC 0.442. Mean macro-F1 over both folds: **0.266** |
 | Do the explanations point at the lesion? | Grad-CAM peak inside the clinicians' box for **55.7%** of correctly classified abnormal frames (n = 97; 27.5% by chance); for small lesions, **35%** against 5% by chance (n = 57) |
-| Do the study reports find the right things? | 25 studies; study-level precision 0.62, recall 0.83, F1 **0.71**; ileocecal valve F1 0.90, pylorus F1 0.94 |
-| Are the reports faithful to the evidence? | template: 25 of 25; Qwen2.5-1.5B-Instruct: **24 of 25** (one unsupported finding); after verify-and-repair: **25 of 25** |
+| Do the study reports find the right things? | fold A, 25 studies: study-level precision 0.62, recall 0.83, F1 **0.71**; fold B, 25 studies: precision 0.54, recall 0.86, F1 **0.66**; landmarks (ileocecal valve, pylorus) F1 0.90 to 0.94 |
+| Are the reports faithful to the evidence? | template: 25 of 25 in both folds; Qwen2.5-1.5B-Instruct: **24 of 25** (one unsupported finding); after verify-and-repair: **25 of 25** |
 | Does a medical VLM help? (1,472 class-balanced frames) | BiomedCLIP zero-shot macro-F1 0.256; linear probe 0.209; fine-tuned ConvNeXt 0.232 |
 
 ## What failed
 
-1. **High accuracy, little use.** Accuracy sits below the "always normal" baseline, and rare findings
-   are mostly missed: fresh blood had 22 training images and was found in 1 of 424 test frames; 305 of
-   them were called "ileocecal valve".
-2. **Ulcer versus erosion.** 410 of 582 ulcers were predicted as erosion, two clinically adjacent
+1. **High accuracy, little use.** In fold A, accuracy sits below the "always normal" baseline, and rare
+   findings are mostly missed: fresh blood had 22 training images and was found in 1 of 424 test frames;
+   305 of them were called "ileocecal valve".
+2. **Faithful is not the same as correct.** In fold B, with 424 blood images to learn from, all 418 test
+   frames called fresh blood were wrong (410 were ileocecal valve), and the 22 real blood frames were all
+   called pylorus. The reports still repeated the claim faithfully, e.g. "Fresh blood in 399 frames ... peak
+   confidence 0.97". Blood and ileocecal valve are confused in both directions, which points to
+   video-specific shortcuts; per-video error analysis and calibration come before any report.
+3. **Ulcer versus erosion.** 410 of 582 ulcers were predicted as erosion, two clinically adjacent
    mucosal breaks.
-3. **Poor views look like the colon.** 1,383 of 1,787 "reduced mucosal view" frames were called
+4. **Poor views look like the colon.** 1,383 of 1,787 "reduced mucosal view" frames were called
    "ileocecal valve", where debris is common.
-4. **The checker only checks findings.** The language model read a confidence of 0.71 as "70.7% of
+5. **The checker only checks findings.** The language model read a confidence of 0.71 as "70.7% of
    frames", placed an erosion "on the ileocecal valve" and added "the patient's condition appears
    stable". None of these is a wrong finding, so none was caught. Checking numbers, locations and
    recommendations claim by claim is the next step.
-5. **Frame-level intervals are optimistic**, because frames of one video are correlated; study-level
+6. **Frame-level intervals are optimistic**, because frames of one video are correlated; study-level
    results are reported separately.
 
 ## Next steps
