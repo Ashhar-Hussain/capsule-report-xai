@@ -20,8 +20,8 @@ cells = [
        "Fine-tunes an image model on the official Kvasir-Capsule splits, explains its predictions with "
        "Grad-CAM (scored against clinicians' boxes), writes one report per study from the evidence, "
        "checks reports for unsupported or missing findings, and compares with BiomedCLIP.\n\n"
-       "Data: Kvasir-Capsule (Smedsrud et al., *Scientific Data* 8:142, 2021), free for research and "
-       "education, downloaded at run time. Runtime: GPU (T4 or better), about one hour."),
+       "Data: Kvasir-Capsule (Smedsrud et al., *Scientific Data* 8:142, 2021), CC BY 4.0, downloaded "
+       "at run time. Runtime: GPU (T4 or better), about one hour per fold."),
     code("!nvidia-smi -L\n!pip -q install timm open_clip_torch\n!mkdir -p capsule_xai results"),
 ]
 for m in MODULES:

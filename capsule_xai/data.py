@@ -1,6 +1,6 @@
 """Download Kvasir-Capsule from OSF, index the images and load the official splits.
 
-Kvasir-Capsule (Smedsrud et al., Scientific Data 2021) is free for research and education;
+Kvasir-Capsule (Smedsrud et al., Scientific Data 2021) is released by its authors under CC BY 4.0;
 it is downloaded at run time and never redistributed here.
 """
 import csv

@@ -1,5 +1,7 @@
 # Explainable capsule endoscopy findings and evidence-grounded reports
 
+[![CI](https://github.com/Ashhar-Hussain/capsule-report-xai/actions/workflows/ci.yml/badge.svg)](https://github.com/Ashhar-Hussain/capsule-report-xai/actions/workflows/ci.yml)
+
 Can a capsule endoscopy report be trusted sentence by sentence? This study fine-tunes an image model on
 the official patient-level splits of Kvasir-Capsule, checks its Grad-CAM explanations against
 clinicians' bounding boxes, writes one report per study from the frame-level evidence, and checks every
@@ -46,9 +48,9 @@ Explanations, the language model and the VLM comparison were run on fold A only.
 
 ## Next steps
 
-Temporal models over whole videos; a hierarchy or cost-sensitive loss for ulcer and erosion;
-claim-level verification of numbers, locations and advice; grounding reports in a capsule endoscopy
-terminology; the reverse fold (split 1 to split 0).
+Per-video error analysis and calibration; temporal models over whole videos; a hierarchy or
+cost-sensitive loss for ulcer and erosion; claim-level verification of numbers, locations and advice;
+grounding reports in a capsule endoscopy terminology.
 
 ## How it works
 
@@ -57,13 +59,28 @@ terminology; the reverse fold (split 1 to split 0).
 - `capsule_xai/report.py`: study evidence (frames, peak confidence, attention region), template report,
   language-model prompt, verify-and-repair, study-level scores.
 - `capsule_xai/faithfulness.py`: finds affirmed and negated mentions and compares them with the evidence.
-- `capsule_xai/pipeline.py`: the whole run; `notebooks/capsule_report_xai.ipynb` runs it on Colab.
+- `capsule_xai/pipeline.py`: the whole run; `notebooks/capsule_report_xai.ipynb` runs both folds on Colab.
 - `tests/`: 12 tests, including an end-to-end run on synthetic frames (`pytest -q`).
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+pytest -q                       # 12 tests on synthetic frames, no downloads
+python -m capsule_xai.pipeline --images <image folder> --metadata <metadata.csv> --train-split 0 --out results
+```
+
+Or open `notebooks/capsule_report_xai.ipynb` in Colab with a GPU runtime: it downloads the data, runs
+both folds and prints the results.
 
 ## Data
 
-Kvasir-Capsule: Smedsrud et al., *Scientific Data* 8, 142 (2021), doi:10.1038/s41597-021-00920-z.
-Free for research and education; downloaded at run time from OSF and not redistributed here. Official
-splits from github.com/simula/kvasir-capsule.
+Kvasir-Capsule: Smedsrud et al., *Scientific Data* 8, 142 (2021), doi:10.1038/s41597-021-00920-z,
+released by its authors under CC BY 4.0. It is downloaded at run time from OSF and not redistributed
+here. Official splits from github.com/simula/kvasir-capsule.
+
+## License
+
+Code: MIT (see LICENSE). The dataset and the pretrained models keep their own licences.
 
 Author: Ashhar Hussain
