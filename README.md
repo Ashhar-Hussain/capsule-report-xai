@@ -12,6 +12,8 @@ Research prototype, not for clinical use.
 
 ## Results (official two-fold, patient-level split)
 
+![Grad-CAM pointing against chance, and study reports checked against the evidence](assets/summary.png)
+
 Fold A trains on split 0 (23,061 frames) and tests on split 1 (24,100); fold B is the reverse. Test frames
 always come from other patients' videos. ConvNeXt-Tiny, 4 epochs, one T4 GPU (about 7.5 minutes of training per fold).
 Explanations, the language model and the VLM comparison were run on fold A only.
